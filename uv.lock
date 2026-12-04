@@ -1584,7 +1584,7 @@ fuzz = [
 requires-dist = [
     { name = "fastapi", specifier = ">=0.165.0" },
     { name = "jinja2", specifier = ">=3.1.6" },
-    { name = "pydantic", extras = ["email"], specifier = ">=2.14.3" },
+    { name = "pydantic", extras = ["email"], specifier = ">=2.14.4" },
     { name = "pyyaml", specifier = ">=6.0.4" },
     { name = "typer", specifier = ">=0.29.2" },
     { name = "uvicorn", extras = ["standard"], specifier = ">=0.54.0" },
