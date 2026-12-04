@@ -13,7 +13,7 @@ applicant-tracking systems can parse — from the command line, a JSON API, or a
 web form.
 
 **Live demo:** [resume-engine-sud4.onrender.com](https://resume-engine-sud4.onrender.com)
-· **API docs:** [`/docs`](https://resume-engine-sud4.onrender.com/docs)
+· **API spec:** [`/openapi.json`](https://resume-engine-sud4.onrender.com/openapi.json)
 
 ```mermaid
 flowchart LR
@@ -41,10 +41,11 @@ flowchart LR
 - **ATS-safe by construction.** Single column — no tables, text boxes or
   floats.
 - **Hardened public API.** Request-size limit, length limits on every field,
-  strict photo validation (type, size, encoding, image signature),
-  path-containment checks, a cap on concurrent renders, a renderer that can
-  only read its own template files, security headers and a closed
-  Content-Security-Policy on the web form — each enforced independently.
+  strict photo validation (type, size, encoding, image signature, pixel
+  dimensions), path-containment checks, a cap on concurrent renders, a renderer
+  that can only read its own template files, security headers and a closed
+  Content-Security-Policy on the web form — each enforced independently. The
+  interactive docs pages, which load scripts from a CDN, are off in production.
 - **Self-hosted web form.** No CDN scripts, styles or fonts: the page works
   offline and makes no third-party requests.
 - **Ready for AI assistants.** `make agent-pack` builds one briefing file
@@ -241,7 +242,7 @@ data/my-other-resume.yaml`.
 | `make test` | pytest with coverage (fails below the threshold in `pyproject.toml`) |
 | `make fuzz` | 60 s of coverage-guided fuzzing of the models, photo resolver and templates with Atheris (Linux x86-64: use the dev container elsewhere; `FUZZ_SECONDS=600` for longer) |
 | `make spell` | cspell over every tracked file |
-| `make audit` | `pip-audit` of `uv.lock` — runtime packages fail, dev tooling warns |
+| `make audit` | `pip-audit` of `uv.lock` (runtime packages fail, dev tooling warns) and `npm audit` of the web form's build tooling (Node 20+) |
 | `make schema` | Regenerate `schema/resume.schema.json` and `schema/cover_letter.schema.json` |
 | `make agent-pack` | Build `output/agent-pack.md`, the briefing file for AI assistants (gitignored: it holds your data) |
 | `make web-assets` | Rebuild the web form's CSS, fonts and vendored js-yaml (Node 20+; only after changing `web/` or the page's classes) |
@@ -256,7 +257,8 @@ Pre-commit hooks run Ruff, cspell and whitespace fixers, and re-render
 Every pull request runs lint, type checks, tests on Python 3.14 and
 3.15, a minute of fuzzing, spelling, JSON Schema and web-asset drift checks, a dependency audit,
 and a Docker build with a smoke test of the production image. CodeQL, zizmor, Trivy and OpenSSF
-Scorecard report to the repository's code-scanning tab. All GitHub Actions
+Scorecard report to the repository's code-scanning tab, and a PR that adds a
+High-or-higher CodeQL, Trivy or zizmor alert can't merge. All GitHub Actions
 are pinned to commit SHAs and Docker images to digests, kept current by
 Dependabot.
 
@@ -269,6 +271,8 @@ Details are in [CONTRIBUTING.md](.github/CONTRIBUTING.md).
 Hosted on [Render](https://render.com) (free tier) from the
 [`render.yaml`](render.yaml) Blueprint, built from `docker/Dockerfile.prod`.
 `autoDeployTrigger: checksPass` deploys `main` only after its CI checks pass.
+A release is a `develop` → `main` pull request; `v1.0.0` is the only tag, and
+the latest `main` is the supported version.
 
 | | `docker/Dockerfile.dev` | `docker/Dockerfile.prod` |
 |---|---|---|

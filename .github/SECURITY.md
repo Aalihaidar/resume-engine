@@ -26,8 +26,8 @@ without a new tag.
 In scope — the public, unauthenticated API and web form
 (`POST /api/resume/pdf`, `POST /api/cover-letter/pdf`, `GET /`), for example:
 
-- bypassing the request body-size limit or the photo size / MIME / base64
-  validation;
+- bypassing the request body-size limit or the photo size / pixel-dimension /
+  MIME / base64 validation;
 - reading files outside `src/resume_builder/static/` through the `photo`
   field (path traversal);
 - making the renderer fetch remote or local resources it shouldn't (SSRF,

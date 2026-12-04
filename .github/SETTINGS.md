@@ -143,6 +143,7 @@ matters to a workflow that forgets to.
 | Code scanning → Check runs failure threshold | Security alert severity: **High or higher**; standard alert severity: **Only errors** | Decides when a code scanning check run fails on a PR |
 | Secret protection (secret scanning) | **Enabled** | |
 | Push protection | **Enabled** | Rejects a push that contains a recognized secret |
+| Validity checks, non-provider patterns | Not available | Part of GitHub Secret Protection, which repositories owned by a personal account can't enable; the API accepts the change and leaves both off |
 
 ### Code scanning alerts
 
@@ -158,7 +159,7 @@ Scorecard). Most Scorecard findings are about repository settings, not code:
 | Fuzzing | The Atheris harness in [`fuzz/`](../fuzz/fuzz_untrusted_input.py), run by CI's `Fuzz (Atheris)` job. For Python, Scorecard only detects `import atheris`; the Hypothesis tests in [`tests/test_fuzz.py`](../tests/test_fuzz.py) don't count. The alert closes on the next Scorecard run after the change reaches `develop` |
 | SAST | CodeQL already runs on every PR ([`workflows/security.yml`](workflows/security.yml)); the score rises as PRs merged with it fall inside Scorecard's 30-commit window |
 | CI-Tests | Same window: it counts recent merged PRs that had a passing check run |
-| CII-Best-Practices | Register the project at [bestpractices.dev](https://www.bestpractices.dev) (sign in with GitHub) and answer the questionnaire. Scorecard gives points for *in progress* and more for *passing*, but only a *gold* badge (which needs two maintainers) clears the alert, so dismiss it once the badge is earned |
+| CII-Best-Practices | Register the project at [bestpractices.dev](https://www.bestpractices.dev) (sign in with GitHub) and answer the questionnaire. Scorecard gives points for *in progress* and more for *passing*, but only a *gold* badge (which needs two maintainers) clears the alert. The project isn't registered, so the alert is dismissed as *won't fix* |
 
 A Trivy alert about a Debian package closes by itself once the base image or
 `apt-get upgrade` picks up the fix; re-run the **Security** workflow to
@@ -195,6 +196,7 @@ point.
 | Allowed merge methods | **Merge** | **Merge** | Must match [General](#1-general--settings--general) |
 | Require status checks to pass | `ci-passed`, `verify-pr-source` | `ci-passed` | |
 | Require branches to be up to date | ❌ | ✅ | See below |
+| Require code scanning results | CodeQL, Trivy, zizmor | CodeQL, Trivy, zizmor | A PR can't merge while it adds a *High or higher* security alert or an *error* alert from these tools. Scorecard isn't listed: it only runs on `develop`, never on a PR |
 | Restrict creations / Restrict updates | ❌ | ❌ | With an empty bypass list these would also block the PR merge itself |
 
 **Why `main` isn't required to be up to date.** Release PRs are merge
@@ -216,18 +218,20 @@ binding.
 job (skipped counts as passing), so adding a job to CI never means editing
 the ruleset.
 
-Optional extra, deliberately not included: *Require code scanning results*.
-It makes a PR wait for CodeQL, and bot PRs may not be able to upload results.
-Add it only after watching a few Dependabot PRs upload CodeQL results
-successfully.
+**Why code scanning results are required.** The **Security** workflow runs on
+every PR into `develop` and `main`, Dependabot's included, so each listed tool
+always has a result for the PR. A new Trivy finding in the base image blocks
+PRs until the Docker image is updated, which is the point: it shouldn't reach
+production unnoticed.
 
 ---
 
 ## 5. Environments — Settings → Environments
 
-**None.** Nothing in Actions deploys: Render builds `main` itself
+**None to create.** Nothing in Actions deploys: Render builds `main` itself
 (`autoDeployTrigger: checksPass` in [`render.yaml`](../render.yaml)), and no
-workflow uses a deployment secret.
+workflow uses a deployment secret. The `main - resume-engine` environment listed
+there is created by Render's GitHub app to record its deployments; leave it as is.
 
 Create a `production` environment only if a deploy job is ever added to a
 workflow. Then limit *Deployment branches* to `main`, keep secrets on the
@@ -241,7 +245,7 @@ reviewer.
 | Where | Name | Used by | Notes |
 | --- | --- | --- | --- |
 | Actions → Secrets | `CODECOV_TOKEN` | `ci.yml` → `test` | Optional; an upload failure doesn't fail CI |
-| Dependabot → Secrets | `CODECOV_TOKEN` | same job on Dependabot PRs | Optional. Dependabot PRs can't read the Actions secrets; without it the upload is skipped and CI still passes |
+| Dependabot → Secrets | `CODECOV_TOKEN` (not set) | same job on Dependabot PRs | Optional. Dependabot PRs can't read the Actions secrets; without it the upload is skipped and CI still passes |
 
 `GITHUB_TOKEN` is automatic. There are no variables. Nothing else is needed:
 Render builds the image itself.
@@ -279,7 +283,7 @@ Then on github.com:
    required check and offers only **Create a merge commit** (and
    **Enable auto-merge**).
 2. **A PR from `develop` into `main`** shows `ci-passed` and
-   `verify-pr-source` as required.
+   `verify-pr-source` as required, plus the code scanning results.
 3. **A PR from a feature branch into `main`** (open one and close it) fails
    `verify-pr-source` and can't be merged.
 4. **Settings → Rules → Insights** lists the pushes the rulesets blocked.
