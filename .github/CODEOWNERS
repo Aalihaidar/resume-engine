@@ -1,5 +1,6 @@
 # Code owners are auto-requested for review on every PR.
-# Pair this with a branch ruleset that enables "Require review from Code Owners".
+# The branch rulesets do not require their review: with a single owner that would
+# block every PR, since nobody can approve their own.
 # https://docs.github.com/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners
 
 *                                   @Aalihaidar

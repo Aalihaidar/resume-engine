@@ -7,7 +7,8 @@
 #
 # Reload is limited to src/ so edits elsewhere (output/, .venv/) don't restart
 # it. RESUME_ALLOW_EMBEDDING=1 lets VS Code's Simple Browser show the page in an
-# iframe; it is set here, for development only — never in the production image.
+# iframe, and RESUME_ENABLE_DOCS=1 turns on /docs and /redoc; both are set here,
+# for development only — never in the production image.
 set -euo pipefail
 
 PORT="${PORT:-8000}"
@@ -23,7 +24,7 @@ if is_up; then
   exit 0
 fi
 
-RESUME_ALLOW_EMBEDDING=1 nohup uv run uvicorn resume_builder.api:app \
+RESUME_ALLOW_EMBEDDING=1 RESUME_ENABLE_DOCS=1 nohup uv run uvicorn resume_builder.api:app \
   --host 0.0.0.0 --port "${PORT}" --reload --reload-dir src \
   >"${LOG}" 2>&1 &
 disown

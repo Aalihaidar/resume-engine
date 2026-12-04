@@ -44,6 +44,7 @@ headshot
 healthz
 jsyaml
 onrender
+redoc
 subline
 Tailorable
 trixie
