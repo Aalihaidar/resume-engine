@@ -10,6 +10,8 @@ Endpoints:
   POST /api/resume/pdf         body: Resume JSON      -> returns application/pdf
   POST /api/cover-letter/pdf   body: CoverLetter JSON  -> returns application/pdf
   GET  /healthz                -> {"status": "ok"}
+  GET  /openapi.json           -> the machine-readable API description
+                                    (/docs and /redoc only with RESUME_ENABLE_DOCS=1)
   GET  /                        -> serves web_static/index.html (manual YAML-fill UI;
                                     converts to JSON client-side before posting)
   GET  /assets/*               -> the UI's own CSS, script and fonts (self-hosted);
@@ -33,7 +35,9 @@ expose (none of them is relied on to cover for another):
     static directory, for the CLI path.);
   - rendering is CPU-heavy, so at most RESUME_MAX_CONCURRENT_RENDERS PDFs are
     produced at once and the rest get a 503 + Retry-After instead of piling up;
-  - WeasyPrint may only read local template files (render.py).
+  - WeasyPrint may only read local template files (render.py);
+  - the interactive docs pages are off unless RESUME_ENABLE_DOCS=1: they load
+    their scripts from a CDN, outside the page's self-hosted policy.
 """
 
 from __future__ import annotations
@@ -64,6 +68,11 @@ WEB_STATIC_DIR = APP_DIR / "web_static"
 # shows pages in an iframe) display the page. The dev container's start script
 # sets it; production never does, and the page then refuses to be framed at all.
 ALLOW_EMBEDDING = os.environ.get("RESUME_ALLOW_EMBEDDING") == "1"
+
+# Development only, like ALLOW_EMBEDDING: Swagger UI and ReDoc. `make serve-api` and
+# the dev container set it; production never does. /openapi.json stays available
+# either way: it is plain JSON that clients and agents can read.
+ENABLE_DOCS = os.environ.get("RESUME_ENABLE_DOCS") == "1"
 
 
 def content_security_policy(allow_embedding: bool = False) -> str:
@@ -107,6 +116,8 @@ app = FastAPI(
         "fields are rejected."
     ),
     version=__version__,
+    docs_url="/docs" if ENABLE_DOCS else None,
+    redoc_url="/redoc" if ENABLE_DOCS else None,
 )
 
 # Added last = outermost, so the headers also cover the 413 sent by the size cap.
@@ -156,7 +167,10 @@ def _pdf_response(html_content: str, filename: str) -> Response:
 
 @app.head("/healthz", include_in_schema=False)
 @app.get("/healthz")
-def healthz() -> dict[str, str]:
+async def healthz() -> dict[str, str]:
+    # `async` runs it on the event loop. A plain `def` would need a worker thread, and
+    # those can all be taken by renders waiting for a slot, so under load the platform's
+    # health check would time out and restart a service that is merely busy.
     return {"status": "ok"}
 
 

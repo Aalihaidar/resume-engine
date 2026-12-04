@@ -31,10 +31,15 @@ Photo validation
 -----------------
 `Resume.photo` accepts two forms (see render.py for how each is resolved):
   - a `data:image/{png,jpeg,webp};base64,...` URI — validated here for MIME
-    type, size, that the payload is well-formed base64, and that the decoded
-    bytes really start with the signature of the declared image type, since
-    this is a no-auth public endpoint (api.py) and nothing else stops a
-    caller from POSTing an oversized or malformed value.
+    type, size, that the payload is well-formed base64, that the decoded
+    bytes really start with the signature of the declared image type, and
+    that its pixel dimensions are bounded, since this is a no-auth public
+    endpoint (api.py) and nothing else stops a caller from POSTing an
+    oversized or malformed value. The byte cap alone is not enough: a few
+    hundred KB of PNG or JPEG can declare a picture of 100+ megapixels, which
+    WeasyPrint fully decodes in some cases (palette PNGs, rotated JPEGs),
+    needing more memory than the server has. Only the image header is read
+    here; the pixels are never decoded.
   - a plain filename referencing an image inside STATIC_DIR (the original
     CLI workflow) — validated here to reject path separators and '..' so it
     can never be used to reference a file outside STATIC_DIR. render.py only
@@ -46,9 +51,11 @@ Photo validation
 from __future__ import annotations
 
 import base64
+import io
 import re
 from typing import Annotated
 
+from PIL import Image
 from pydantic import (
     BaseModel,
     ConfigDict,
@@ -66,7 +73,11 @@ _PLACEHOLDER_RE = re.compile(r"\[[A-Z][A-Z0-9 _-]*\]")
 # Applied in Resume._validate_photo below.
 _DATA_URI_RE = re.compile(r"^data:image/(png|jpeg|webp);base64,")
 MAX_PHOTO_DECODED_BYTES = 3 * 1024 * 1024  # 3MB decoded image
+# Longest side, in pixels. A headshot prints small, and the web form already
+# downscales to 900 px. 4096 x 4096 RGBA is 64 MB decoded at most.
+MAX_PHOTO_DIMENSION = 4096
 MAX_PHOTO_FILENAME_LEN = 255
+_PILLOW_FORMATS = {"png": "PNG", "jpeg": "JPEG", "webp": "WEBP"}
 
 # --- Size limits -------------------------------------------------------
 # Far above anything a real resume needs; they exist to bound render work.
@@ -90,6 +101,27 @@ def _has_image_signature(kind: str, data: bytes) -> bool:
     if kind == "jpeg":
         return data.startswith(b"\xff\xd8\xff")
     return data[:4] == b"RIFF" and data[8:12] == b"WEBP"  # webp
+
+
+def _image_size(kind: str, data: bytes) -> tuple[int, int]:
+    """Width and height from the image header, without decoding any pixels.
+
+    Raises ValueError for anything Pillow cannot identify as the declared type.
+    """
+    try:
+        # `open` is lazy: it parses the header only. Its own decompression-bomb
+        # check may raise (or, between its two thresholds, warn — an error under
+        # the test suite's warning filter); either way the image is far too big.
+        with Image.open(io.BytesIO(data), formats=[_PILLOW_FORMATS[kind]]) as image:
+            return image.size
+    except (Image.DecompressionBombError, Image.DecompressionBombWarning) as exc:
+        raise ValueError(
+            f"photo is too large (max {MAX_PHOTO_DIMENSION} px on the longest side)"
+        ) from exc
+    # Pillow reports a malformed header through several exception types; to the
+    # caller they all mean the same thing, and none may escape as a server error.
+    except Exception as exc:
+        raise ValueError(f"photo bytes are not a valid {kind} image") from exc
 
 
 class _StrictModel(BaseModel):
@@ -253,6 +285,13 @@ class Resume(_StrictModel):
             # The declared MIME type is caller-controlled; the bytes decide.
             if not _has_image_signature(match.group(1), decoded):
                 raise ValueError(f"photo bytes are not a valid {match.group(1)} image")
+
+            width, height = _image_size(match.group(1), decoded)
+            if max(width, height) > MAX_PHOTO_DIMENSION:
+                raise ValueError(
+                    f"photo is too large ({width} x {height} px, max {MAX_PHOTO_DIMENSION} px "
+                    "on the longest side). Downscale it before submitting."
+                )
 
             return v
 

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import inspect
 import threading
 from collections.abc import Iterator
 from typing import Any
@@ -7,7 +8,7 @@ from typing import Any
 import pytest
 from fastapi.testclient import TestClient
 
-from helpers import data_uri
+from helpers import data_uri, png_header
 from resume_builder import api
 from resume_builder.middleware import MAX_BODY_BYTES, SECURITY_HEADERS
 
@@ -32,6 +33,12 @@ def test_healthz(client: TestClient) -> None:
     assert response.status_code == 200
     assert response.json() == {"status": "ok"}
     assert client.head("/healthz").status_code == 200
+
+
+def test_healthz_does_not_need_a_worker_thread() -> None:
+    # Worker threads can all be busy waiting for a render slot; the health check
+    # must still answer, or the platform restarts a service that is only busy.
+    assert inspect.iscoroutinefunction(api.healthz)
 
 
 def test_resume_pdf(client: TestClient, resume_payload: dict[str, Any]) -> None:
@@ -109,6 +116,15 @@ def test_openapi_describes_the_request_bodies(client: TestClient) -> None:
     assert spec["info"]["version"]
 
 
+@pytest.mark.parametrize("path", ["/docs", "/redoc"])
+def test_interactive_docs_are_off_unless_enabled_for_development(
+    client: TestClient, path: str
+) -> None:
+    # They load Swagger UI / ReDoc from a CDN, outside the self-hosted page policy.
+    assert api.ENABLE_DOCS is False  # never on in the test / production environment
+    assert client.get(path).status_code == 404
+
+
 # --- validation errors are 422, never 500 --------------------------------
 
 
@@ -133,6 +149,7 @@ def test_unknown_field_is_422(client: TestClient, resume_payload: dict[str, Any]
         data_uri("png", b"<script>alert(1)</script>"),
         "data:image/gif;base64,AAAA",
         "../../etc/passwd",
+        data_uri("png", png_header(20_000, 20_000)),  # decompression bomb
     ],
 )
 def test_invalid_photo_is_422_not_500(

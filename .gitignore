@@ -29,6 +29,10 @@ output/fuzz/
 # Briefing file for AI assistants; embeds the owner's real resume data, so never tracked
 output/agent-pack.md
 
+# Alternative resume kept only locally (personal data), with its rendered PDF
+data/resume-second.yaml
+output/resume-second.pdf
+
 # OS / editor
 .DS_Store
 .vscode/*

@@ -59,7 +59,7 @@ hooks:
 	uv run pre-commit install --install-hooks
 
 serve-api:
-	uv run uvicorn resume_builder.api:app --host 0.0.0.0 --port 8000 --reload --reload-dir src
+	RESUME_ENABLE_DOCS=1 uv run uvicorn resume_builder.api:app --host 0.0.0.0 --port 8000 --reload --reload-dir src
 
 repomix:
 	npx --yes repomix@latest

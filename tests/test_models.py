@@ -5,11 +5,12 @@ from typing import Any
 import pytest
 from pydantic import ValidationError
 
-from helpers import data_uri
+from helpers import data_uri, image_bytes, png_header
 from resume_builder.models import (
     MAX_BULLETS,
     MAX_ENTRIES,
     MAX_PHOTO_DECODED_BYTES,
+    MAX_PHOTO_DIMENSION,
     CoverLetter,
     Resume,
 )
@@ -129,18 +130,65 @@ def test_valid_png_data_uri_is_accepted(resume_payload: dict[str, Any], png_data
     assert Resume.model_validate(resume_payload).photo == png_data_uri
 
 
+@pytest.mark.parametrize(("mime", "kind"), [("jpeg", "JPEG"), ("webp", "WEBP")])
+def test_other_supported_formats_are_accepted(
+    resume_payload: dict[str, Any], mime: str, kind: str
+) -> None:
+    resume_payload["photo"] = data_uri(mime, image_bytes(kind))
+    Resume.model_validate(resume_payload)
+
+
 @pytest.mark.parametrize(
     ("mime", "payload"),
     [
         ("jpeg", b"\xff\xd8\xff\xe0" + b"\x00" * 16),
         ("webp", b"RIFF\x00\x00\x00\x00WEBP" + b"\x00" * 12),
+        ("png", b"\x89PNG\r\n\x1a\n" + b"\x00" * 16),
     ],
 )
-def test_other_supported_formats_are_accepted(
+def test_right_signature_but_no_readable_header_is_rejected(
     resume_payload: dict[str, Any], mime: str, payload: bytes
 ) -> None:
     resume_payload["photo"] = data_uri(mime, payload)
+    with pytest.raises(ValidationError, match=f"not a valid {mime} image"):
+        Resume.model_validate(resume_payload)
+
+
+def test_bytes_of_another_format_after_a_forged_signature_are_rejected(
+    resume_payload: dict[str, Any],
+) -> None:
+    # A JPEG-looking prefix glued onto a PNG: only the declared format's parser is tried.
+    resume_payload["photo"] = data_uri("jpeg", b"\xff\xd8\xff" + image_bytes("PNG"))
+    with pytest.raises(ValidationError, match="not a valid jpeg image"):
+        Resume.model_validate(resume_payload)
+
+
+@pytest.mark.parametrize(
+    ("width", "height"),
+    [(MAX_PHOTO_DIMENSION + 1, 1), (1, MAX_PHOTO_DIMENSION + 1)],
+)
+def test_photo_dimensions_are_bounded(
+    resume_payload: dict[str, Any], width: int, height: int
+) -> None:
+    resume_payload["photo"] = data_uri("png", image_bytes("PNG", width, height))
+    with pytest.raises(ValidationError, match="too large"):
+        Resume.model_validate(resume_payload)
+
+
+def test_photo_at_the_dimension_limit_is_accepted(resume_payload: dict[str, Any]) -> None:
+    resume_payload["photo"] = data_uri("png", image_bytes("PNG", MAX_PHOTO_DIMENSION, 1))
     Resume.model_validate(resume_payload)
+
+
+# 10_000^2 is past Pillow's decompression-bomb warning threshold (~89 MP) and
+# 20_000^2 past its error threshold (~179 MP): both are refused from the header alone.
+@pytest.mark.parametrize("side", [10_000, 20_000])
+def test_decompression_bomb_is_rejected_without_decoding(
+    resume_payload: dict[str, Any], side: int
+) -> None:
+    resume_payload["photo"] = data_uri("png", png_header(side, side))
+    with pytest.raises(ValidationError, match="too large"):
+        Resume.model_validate(resume_payload)
 
 
 def test_photo_with_wrong_magic_bytes_is_rejected(resume_payload: dict[str, Any]) -> None:

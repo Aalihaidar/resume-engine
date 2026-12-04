@@ -22,13 +22,10 @@ contact:
 photo: headshot.jpg
 
 summary: >
-  AI/ML & Robotics Engineer with an MSc (Honors) in Robotics and Artificial Intelligence from ITMO University,
-  specializing in applied generative AI, production ML systems, and deep learning-based computer vision.
-  Built an agentic RAG chatbot backend for restaurant and gym clients, with observability via Arize Phoenix.
-  At IROS-System, developed a cost-prediction regression model and a cosine-similarity part-matching system
-  from BOM and assembly data, alongside CAD automation and FEA validation. Graduate research on real-time
-  visual object tracking with deep learning, on top of a mechatronics and robotics background in motion
-  control, kinematics, and mechatronic system design.
+  AI/ML & Robotics Engineer with 8+ years of engineering experience and an MSc (Honors) in Robotics and
+  AI from ITMO University. Builds production ML and generative AI systems, from agentic RAG chatbots
+  (LangGraph, FastAPI, Weaviate) to cost-prediction and part-matching models, backed by deep learning
+  research in real-time object tracking and a mechatronics and robotics foundation.
 
 # -----------------------------------------------------------------------
 # EXPERIENCE
@@ -55,7 +52,7 @@ experience:
       - "Designed and built the backend of an agentic RAG chatbot for a restaurant chain (bilingual RU/EN menu and FAQ): a LangGraph agent with hybrid vector and keyword search over Weaviate Cloud, served through FastAPI, with answers grounded in the client's knowledge base. Pre-release."
       - "Implemented logging, monitoring and observability with Arize Phoenix to trace and debug the agent."
       - "Delivered an AI agent-based chatbot engagement for a gym client."
-      - "Launched a live prototype on a sample English-language menu, with a web chat page and a Telegram bot sharing one agent. Live: wagami-rag-en-staging.onrender.com · @wagami_restaurant_bot"
+      - "Launched a live prototype on a sample English menu: a web chat and a Telegram bot sharing one agent. Demo: wagami-rag-en-staging.onrender.com · Telegram: t.me/wagami_restaurant_bot"
 
   - include: true
     title: "Research Assistant & Robotics Engineer"
@@ -123,8 +120,10 @@ skills:
       - "Reinforcement Learning"
       - "PyTorch"
       - "TensorFlow"
+      - "Hugging Face Transformers"
       - "OpenCV"
-      - "Python (pandas, scikit-learn)"
+      - "MLflow"
+      - "Python (pandas, NumPy, scikit-learn)"
 
   - category: "Generative AI & LLMs (applied)"
     items:
@@ -145,6 +144,7 @@ skills:
   - category: "Engineering & CAD"
     items:
       - "Autodesk Inventor"
+      - "iLogic"
       - "Autodesk Vault"
       - "AutoCAD"
       - "SOLIDWORKS"
@@ -153,6 +153,7 @@ skills:
       - "CAD Standards & Bill of Materials"
       - "Technical Drawing"
       - "CNC Manufacturing"
+      - "Programmable Logic Controller (PLC)"
       - "3D Printing"
       - "MATLAB"
 
@@ -165,8 +166,6 @@ skills:
       - "Linux"
       - "Docker"
       - "Git"
-      - "Programmable Logic Controller (PLC)"
-      - "iLogic"
 
 # -----------------------------------------------------------------------
 # CERTIFICATIONS
