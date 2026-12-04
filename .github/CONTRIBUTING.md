@@ -72,6 +72,9 @@ permissions, Environments, Advanced Security, secrets and the two rulesets
   `develop` may open PRs into `main`" is enforced.
 - **Merge commits** are the only merge method, for feature PRs and release
   PRs alike. Auto-merge is on, and head branches are deleted after merging.
+- Both branches also require **code scanning results**: a PR can't merge while
+  it adds a High-or-higher security alert, or an error, from CodeQL, Trivy or
+  zizmor.
 
 ---
 
@@ -111,7 +114,8 @@ Runs on PRs, pushes to `main` / `develop`, and manual dispatch.
 
 On PRs, pushes to `main` / `develop` and weekly (Monday). Results go to
 **Security → Code scanning**, where new alerts are flagged on the PR that
-introduces them.
+introduces them. The rulesets block the merge while a PR adds a High-or-higher
+security alert or an error from CodeQL, Trivy or zizmor.
 
 | Job | What |
 | --- | --- |
@@ -139,11 +143,18 @@ the UI.
 builds `docker/Dockerfile.prod` from `main` only after the commit's GitHub
 checks pass, so a red CI run never reaches production.
 
+### Releases
+
+A release is a `develop` → `main` pull request; merging it deploys. `v1.0.0`
+is the only tag and GitHub release, and it is not moved: later releases ship
+to `main` without a new tag, and the latest commit on `main` is the supported
+version ([`SECURITY.md`](SECURITY.md)).
+
 ---
 
 ## 4. Dependency automation — [`dependabot.yml`](dependabot.yml)
 
-Five ecosystems, weekly (Monday 04:00 UTC), all opening PRs against
+Six ecosystems, weekly (Monday 04:00 UTC), all opening PRs against
 **`develop`**:
 
 | Ecosystem | Scans |
@@ -153,6 +164,7 @@ Five ecosystems, weekly (Monday 04:00 UTC), all opening PRs against
 | `github-actions` | SHA pins + version comments in `.github/workflows/` |
 | `devcontainers` | Features in `.devcontainer/devcontainer.json` (+ lock file) |
 | `pre-commit` | Hook `rev`s in `.pre-commit-config.yaml` |
+| `npm` | `web/package.json` + lock file: the web form's build tooling (Tailwind, fonts, js-yaml), one grouped PR. CI's `Web assets up to date` job fails on it until `make web-assets` has been run and the rebuilt files pushed to the Dependabot branch |
 
 - Minor + patch bumps are **grouped** into one PR per ecosystem; **majors**
   arrive individually. Security updates are grouped separately.
