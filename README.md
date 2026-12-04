@@ -152,7 +152,8 @@ the PDF. **Set Photo** handles the image encoding for you.
 | `/api/resume/pdf` | `POST` | JSON matching `Resume` → `application/pdf` |
 | `/api/cover-letter/pdf` | `POST` | JSON matching `CoverLetter` → `application/pdf` |
 | `/healthz` | `GET` | Liveness check → `{"status": "ok"}` |
-| `/docs` | `GET` | Interactive OpenAPI documentation |
+| `/openapi.json` | `GET` | OpenAPI description of the API |
+| `/docs` | `GET` | Interactive OpenAPI documentation (local development only: `make serve-api` or the dev container) |
 
 ```bash
 # Convert the YAML template to JSON (no photo: see below), then render it
@@ -193,7 +194,7 @@ result to the run as the `agent-pack` artifact (kept 7 days).
 The file contains your personal details and the real `photo` is replaced by
 `null`. It is gitignored: don't commit or publish it. Use `--resume` to base it
 on another resume file, e.g. `uv run python scripts/build_agent_pack.py --resume
-data/resume-second.yaml`.
+data/my-other-resume.yaml`.
 
 ## Editing content
 
@@ -215,9 +216,10 @@ data/resume-second.yaml`.
   phone numbers after the location, and the emails at the start of the line
   with LinkedIn and GitHub.
 - **Photo:** either a filename inside `src/resume_builder/static/` (CLI only),
-  or a `data:image/{png,jpeg,webp};base64,…` URI of at most 3 MB decoded (the
-  only form the API and web form accept — the deployed container has no
-  persistent disk). The decoded bytes must really be a PNG, JPEG or WebP.
+  or a `data:image/{png,jpeg,webp};base64,…` URI of at most 3 MB decoded and
+  4096 px on the longest side (the only form the API and web form accept — the
+  deployed container has no persistent disk). The decoded bytes must really be
+  a PNG, JPEG or WebP.
 - **Limits:** strings are capped at 200 characters (2,000 for bullets, 5,000
   for the summary and cover-letter paragraphs) and lists at 50 entries (30
   bullets) — far above what a real document needs.
@@ -233,7 +235,7 @@ data/resume-second.yaml`.
 |---|---|
 | `make render` / `make render-html` | Resume → `output/resume.pdf` (+ HTML preview) |
 | `make cover-letter` / `make cover-letter-html` | Cover letter → `output/cover_letter.pdf` (+ HTML preview) |
-| `make serve-api` | API + web form on `:8000` with auto-reload |
+| `make serve-api` | API + web form on `:8000` with auto-reload and `/docs` |
 | `make lint` / `make format` | Ruff lint + format check / auto-fix |
 | `make typecheck` | `mypy --strict` |
 | `make test` | pytest with coverage (fails below the threshold in `pyproject.toml`) |
