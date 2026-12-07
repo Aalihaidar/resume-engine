@@ -13,8 +13,7 @@ disclosure timeline with you.
 ## Supported versions
 
 Only the latest commit on `main` — the version deployed to Render — is
-supported. `v1.0.0` is the only tagged release; later changes ship to `main`
-without a new tag.
+supported.
 
 | Version | Supported |
 | ------- | --------- |
