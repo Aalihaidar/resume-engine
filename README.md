@@ -271,8 +271,8 @@ Details are in [CONTRIBUTING.md](.github/CONTRIBUTING.md).
 Hosted on [Render](https://render.com) (free tier) from the
 [`render.yaml`](render.yaml) Blueprint, built from `docker/Dockerfile.prod`.
 `autoDeployTrigger: checksPass` deploys `main` only after its CI checks pass.
-A release is a `develop` → `main` pull request; `v1.0.0` is the only tag, and
-the latest `main` is the supported version.
+A release is a `develop` → `main` pull request, and the latest `main` is the
+supported version.
 
 | | `docker/Dockerfile.dev` | `docker/Dockerfile.prod` |
 |---|---|---|
