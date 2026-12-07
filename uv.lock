@@ -1589,7 +1589,7 @@ requires-dist = [
     { name = "pydantic", extras = ["email"], specifier = ">=2.14.4" },
     { name = "pyyaml", specifier = ">=6.0.4" },
     { name = "typer", specifier = ">=0.29.3" },
-    { name = "uvicorn", extras = ["standard"], specifier = ">=0.54.0" },
+    { name = "uvicorn", extras = ["standard"], specifier = ">=0.55.0" },
     { name = "weasyprint", specifier = ">=70.0" },
 ]
 
