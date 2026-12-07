@@ -145,10 +145,8 @@ checks pass, so a red CI run never reaches production.
 
 ### Releases
 
-A release is a `develop` → `main` pull request; merging it deploys. `v1.0.0`
-is the only tag and GitHub release, and it is not moved: later releases ship
-to `main` without a new tag, and the latest commit on `main` is the supported
-version ([`SECURITY.md`](SECURITY.md)).
+A release is a `develop` → `main` pull request; merging it deploys. The
+latest commit on `main` is the supported version ([`SECURITY.md`](SECURITY.md)).
 
 ---
 
