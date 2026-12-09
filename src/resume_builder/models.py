@@ -53,7 +53,7 @@ from __future__ import annotations
 import base64
 import io
 import re
-from typing import Annotated
+from typing import Annotated, Literal
 
 from PIL import Image
 from pydantic import (
@@ -232,9 +232,13 @@ class Language(_StrictModel):
     level: ShortText
 
 
+type ResumeLanguage = Literal["en", "ru"]
+
+
 class Resume(_StrictModel):
     name: ShortText
     headline: LongText
+    language: ResumeLanguage = Field(default="en", description="Language of the PDF labels.")
     contact: Contact
     photo: str | None = None
     sections: SectionToggles = Field(default_factory=SectionToggles)

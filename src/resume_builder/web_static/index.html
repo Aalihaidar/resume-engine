@@ -72,6 +72,14 @@
   <section class="w-full md:w-1/2 pane pane-preview flex flex-col glass-panel rounded-xl overflow-hidden relative" aria-label="PDF preview">
     <div class="flex justify-between items-center px-4 py-2 h-11 border-b border-white/5 bg-surface-container-low flex-shrink-0">
       <span class="text-label-xs font-label-xs text-on-surface-variant uppercase tracking-wider">Preview</span>
+      <label id="resumeLanguageLabel" hidden class="text-label-xs font-label-xs text-on-surface-variant whitespace-nowrap">
+        PDF language
+        <select id="resumeLanguage" disabled class="focus-ring bg-surface-container-low text-on-surface border-outline-variant rounded py-1 text-label-xs font-label-xs">
+          <option value="" disabled hidden>Choose language</option>
+          <option value="en">English</option>
+          <option value="ru" lang="ru">Русский</option>
+        </select>
+      </label>
     </div>
     <div id="pdfPane" class="flex-1 relative bg-white overflow-hidden">
       <div id="pdfPlaceholder" class="absolute inset-0 flex items-center justify-center text-center text-gray-600 text-body-md font-body-md p-10">

@@ -21,11 +21,36 @@ from jinja2 import Environment, FileSystemLoader, select_autoescape
 from weasyprint import HTML
 from weasyprint.urls import URLFetcher
 
-from resume_builder.models import CoverLetter, Resume
+from resume_builder.models import CoverLetter, Resume, ResumeLanguage
 
 PACKAGE_DIR = Path(__file__).parent
 TEMPLATES_DIR = PACKAGE_DIR / "templates"
 STATIC_DIR = PACKAGE_DIR / "static"
+
+_RESUME_LABELS: dict[ResumeLanguage, dict[str, str]] = {
+    "en": {
+        "title": "Resume",
+        "summary": "Summary",
+        "experience": "Experience",
+        "projects": "Projects",
+        "technologies": "Technologies",
+        "education": "Education",
+        "skills": "Skills",
+        "certifications": "Certifications",
+        "languages": "Languages",
+    },
+    "ru": {
+        "title": "Резюме",
+        "summary": "О себе",  # noqa: RUF001
+        "experience": "Опыт работы",
+        "projects": "Проекты",
+        "technologies": "Технологии",
+        "education": "Образование",
+        "skills": "Ключевые навыки",
+        "certifications": "Сертификаты",
+        "languages": "Знание языков",
+    },
+}
 
 
 class _LocalResourceFetcher(URLFetcher):  # type: ignore[misc]  # WeasyPrint is untyped
@@ -109,7 +134,9 @@ def render_html(resume: Resume, template_name: str = "resume.html.j2") -> str:
     if resume.show_photo and resume.photo is not None:
         photo_path = _resolve_photo_path(resume.photo)
 
-    return template.render(resume=resume, photo_path=photo_path)
+    return template.render(
+        resume=resume, labels=_RESUME_LABELS[resume.language], photo_path=photo_path
+    )
 
 
 def render_pdf_bytes(html_content: str) -> bytes:

@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ resume.language }}">
 <head>
   <meta charset="utf-8">
-  <title>{{ resume.name }} — Resume</title>
+  <title>{{ resume.name }} — {{ labels.title }}</title>
   <link rel="stylesheet" href="resume.css">
 </head>
 <body>
@@ -36,14 +36,14 @@
 
   {% if resume.show_summary %}
   <section class="section">
-    <h2>Summary</h2>
+    <h2>{{ labels.summary }}</h2>
     <p class="summary">{{ resume.summary }}</p>
   </section>
   {% endif %}
 
   {% if resume.visible_experience %}
   <section class="section">
-    <h2>Experience</h2>
+    <h2>{{ labels.experience }}</h2>
     {% for job in resume.visible_experience %}
     <div class="entry">
       <div class="entry-header">
@@ -63,7 +63,7 @@
 
   {% if resume.visible_projects %}
   <section class="section">
-    <h2>Projects</h2>
+    <h2>{{ labels.projects }}</h2>
     {% for project in resume.visible_projects %}
     <div class="entry">
       <div class="entry-header">
@@ -81,7 +81,7 @@
       </ul>
       {% endif %}
       {% if project.technologies %}
-      <p class="entry-tech"><strong>Technologies:</strong> {{ project.technologies | join(", ") }}</p>
+      <p class="entry-tech"><strong>{{ labels.technologies }}:</strong> {{ project.technologies | join(", ") }}</p>
       {% endif %}
       {% if project.links %}
       <p class="entry-links">
@@ -95,7 +95,7 @@
 
   {% if resume.visible_education %}
   <section class="section">
-    <h2>Education</h2>
+    <h2>{{ labels.education }}</h2>
     {% for edu in resume.visible_education %}
     <div class="entry">
       <div class="entry-header">
@@ -117,7 +117,7 @@
 
   {% if resume.visible_skills %}
   <section class="section">
-    <h2>Skills</h2>
+    <h2>{{ labels.skills }}</h2>
     {% for group in resume.visible_skills %}
     <p class="skill-line"><strong>{{ group.category }}:</strong> {{ group.items | join(", ") }}</p>
     {% endfor %}
@@ -126,7 +126,7 @@
 
   {% if resume.visible_certifications %}
   <section class="section">
-    <h2>Certifications</h2>
+    <h2>{{ labels.certifications }}</h2>
     <ul class="cert-list">
       {% for cert in resume.visible_certifications %}
       <li>{{ cert.name }} — {{ cert.issuer }} ({{ cert.date }})</li>
@@ -137,7 +137,7 @@
 
   {% if resume.visible_languages %}
   <section class="section">
-    <h2>Languages</h2>
+    <h2>{{ labels.languages }}</h2>
     <p class="skill-line">
       {% for lang in resume.visible_languages %}{{ lang.name }} ({{ lang.level }}){% if not loop.last %} &nbsp;·&nbsp; {% endif %}{% endfor %}
     </p>
