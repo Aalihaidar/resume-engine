@@ -146,6 +146,10 @@ Open `/` on the [live site](https://resume-engine-sud4.onrender.com) or on
 edit the YAML in the browser (JSON works too — it's valid YAML), and download
 the PDF. **Set Photo** handles the image encoding for you.
 
+On the Resume tab, **PDF language** updates the top-level `language` field in the
+editor. Use `language: ru` for Russian labels or `language: en` for English
+(the default). Write your resume content in your preferred language.
+
 ### JSON API
 
 | Route | Method | Body → response |

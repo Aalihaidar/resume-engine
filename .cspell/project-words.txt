@@ -62,3 +62,18 @@ nohup
 experiance
 bulets
 quotepath
+
+# Russian resume labels and language selector
+знание
+ключевые
+навыки
+образование
+опыт
+проекты
+работы
+резюме
+русский
+себе
+сертификаты
+технологии
+языков

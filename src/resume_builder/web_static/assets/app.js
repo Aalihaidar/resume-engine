@@ -9,6 +9,8 @@ const loadExampleBtn = document.getElementById('loadExampleBtn');
 const photoLabel = document.getElementById('photoLabel');
 const photoInput = document.getElementById('photoInput');
 const removePhotoBtn = document.getElementById('removePhotoBtn');
+const resumeLanguageLabel = document.getElementById('resumeLanguageLabel');
+const resumeLanguageSelect = document.getElementById('resumeLanguage');
 const pdfFrame = document.getElementById('pdfFrame');
 const pdfPlaceholder = document.getElementById('pdfPlaceholder');
 const pdfFallback = document.getElementById('pdfFallback');
@@ -99,6 +101,70 @@ function parseYaml(raw) {
   return jsyaml.load(raw);
 }
 
+function syncResumeLanguage(payload) {
+  resumeLanguageSelect.disabled = kind !== 'resume' || !payload;
+  const language = payload && (Object.hasOwn(payload, 'language') ? payload.language : 'en');
+  resumeLanguageSelect.value = language === 'en' || language === 'ru' ? language : '';
+}
+
+function editResumeLanguage(source, payload, language) {
+  const { EVENT_ID, COLLECTION_STYLE, SCALAR_STYLE } = jsyaml;
+  const [, mapping, ...events] = jsyaml.parseEvents(source, {});
+  const manualEdit = 'Set the top-level language field to en or ru in the YAML editor.';
+  if (mapping?.type !== EVENT_ID.MAPPING) throw new Error(manualEdit);
+
+  // Source offsets let us edit one value without reformatting comments, YAML or JSON.
+  const entries = [];
+  let depth = 0;
+  for (const event of events) {
+    if (event.type === EVENT_ID.POP) {
+      if (depth === 0) break;
+      depth--;
+      continue;
+    }
+    if (depth === 0) entries.push(event);
+    if (event.type === EVENT_ID.MAPPING || event.type === EVENT_ID.SEQUENCE) depth++;
+  }
+
+  for (let index = 0; index < entries.length; index += 2) {
+    const key = entries[index];
+    if (key.type !== EVENT_ID.SCALAR || jsyaml.getScalarValue(source, key) !== 'language') continue;
+    const value = entries[index + 1];
+    if (value.type === EVENT_ID.ALIAS) {
+      return source.slice(0, value.anchorStart - 1) + language + source.slice(value.anchorEnd);
+    }
+    if (value.type !== EVENT_ID.SCALAR || value.anchorStart >= 0 || value.tagStart >= 0) {
+      throw new Error(manualEdit);
+    }
+    if (value.valueStart < 0) {
+      const quoted = key.style === SCALAR_STYLE.SINGLE_QUOTED || key.style === SCALAR_STYLE.DOUBLE_QUOTED;
+      const keyEnd = key.valueEnd + Number(quoted);
+      const separator = /^[ \t]*:/.exec(source.slice(keyEnd));
+      if (!separator) throw new Error(manualEdit);
+      const offset = keyEnd + separator[0].length;
+      return source.slice(0, offset) + ` ${language}` + source.slice(offset);
+    }
+
+    let replacement = language;
+    if (value.style === SCALAR_STYLE.LITERAL_BLOCK || value.style === SCALAR_STYLE.FOLDED_BLOCK) {
+      const scalar = /^([ \r\n]*)(?:en|ru)([ \r\n]*)$/.exec(source.slice(value.valueStart, value.valueEnd));
+      if (!scalar || !['en', 'ru'].includes(payload.language)) throw new Error(manualEdit);
+      replacement = scalar[1] + language + scalar[2];
+    }
+    return source.slice(0, value.valueStart) + replacement + source.slice(value.valueEnd);
+  }
+
+  if (Object.hasOwn(payload, 'language')) throw new Error(manualEdit);
+  const start = mapping.start;
+  if (mapping.style === COLLECTION_STYLE.FLOW) {
+    const separator = entries.length ? ', ' : '';
+    return source.slice(0, start + 1) + `"language": "${language}"${separator}` + source.slice(start + 1);
+  }
+  const lineStart = source.lastIndexOf('\n', start - 1) + 1;
+  const indent = source.slice(lineStart, start).replace(/^\uFEFF/, '');
+  return source.slice(0, start) + `language: ${language}\n${indent}` + source.slice(start);
+}
+
 // Downscales + re-encodes an image file client-side so a resume headshot
 // never ships as an untouched multi-MB phone photo. Always outputs JPEG,
 // which compresses far better than PNG for photos.
@@ -133,6 +199,8 @@ function selectKind(next) {
   kind = next;
   tabs.forEach((t) => t.setAttribute('aria-pressed', String(t.dataset.kind === next)));
   photoLabel.hidden = kind !== 'resume';
+  resumeLanguageLabel.hidden = kind !== 'resume';
+  syncResumeLanguage(null);
   resetPreview();
   loadTemplate();
 }
@@ -140,6 +208,27 @@ function selectKind(next) {
 tabs.forEach((t) => t.addEventListener('click', () => selectKind(t.dataset.kind)));
 
 loadExampleBtn.addEventListener('click', loadTemplate);
+
+resumeLanguageSelect.addEventListener('change', () => {
+  const language = resumeLanguageSelect.value;
+  const source = yamlInput.value;
+  let payload;
+  try {
+    payload = parseYaml(source);
+    const updated = editResumeLanguage(source, payload, language);
+    if (parseYaml(updated)?.language !== language) {
+      throw new Error('Set the top-level language field to en or ru in the YAML editor.');
+    }
+    yamlInput.value = updated;
+    updateLineNumbers();
+    requestSeq++;
+    downloadBtn.disabled = true;
+    scheduleRender(0);
+  } catch (error) {
+    syncResumeLanguage(payload);
+    setStatus(error.message, 'error');
+  }
+});
 
 removePhotoBtn.addEventListener('click', () => {
   clearPhoto();
@@ -226,6 +315,7 @@ async function describeError(res) {
 async function renderPreview() {
   const raw = yamlInput.value.trim();
   if (!raw) {
+    syncResumeLanguage(null);
     resetPreview();
     return;
   }
@@ -234,15 +324,18 @@ async function renderPreview() {
   try {
     payload = parseYaml(raw);
   } catch (e) {
+    syncResumeLanguage(null);
     setStatus('Invalid YAML: ' + e.message, 'error');
     downloadBtn.disabled = true;
     return;
   }
   if (payload === null || typeof payload !== 'object' || Array.isArray(payload)) {
+    syncResumeLanguage(null);
     setStatus('The YAML must be a mapping of fields (name: value, …)', 'error');
     downloadBtn.disabled = true;
     return;
   }
+  syncResumeLanguage(payload);
 
   // Photo is merged in here, right before sending — it never lives in the
   // YAML text itself, so it doesn't get re-parsed/re-typed by the user

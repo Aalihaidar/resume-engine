@@ -1,5 +1,7 @@
 name: "Jane Doe"
 headline: "Headline or tagline goes here, e.g. 'AI/ML Engineer | Robotics Engineer'"
+# Use en for English PDF labels or ru for Russian PDF labels.
+language: en
 
 # Master on/off switch per top-level section.
 sections:

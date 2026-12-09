@@ -142,6 +142,14 @@ def test_unknown_field_is_422(client: TestClient, resume_payload: dict[str, Any]
     assert ["body", "experiance"] in _locations(response)
 
 
+def test_unsupported_resume_language_is_422(
+    client: TestClient, resume_payload: dict[str, Any]
+) -> None:
+    response = client.post("/api/resume/pdf", json={**resume_payload, "language": "fr"})
+    assert response.status_code == 422
+    assert ["body", "language"] in _locations(response)
+
+
 @pytest.mark.parametrize(
     "photo",
     [
