@@ -370,6 +370,13 @@
       "title": "ProjectLink",
       "type": "object"
     },
+    "ResumeLanguage": {
+      "enum": [
+        "en",
+        "ru"
+      ],
+      "type": "string"
+    },
     "SectionToggles": {
       "additionalProperties": false,
       "description": "Master on/off switch for each top-level section of the resume.",
@@ -460,6 +467,11 @@
       "maxLength": 2000,
       "title": "Headline",
       "type": "string"
+    },
+    "language": {
+      "$ref": "#/$defs/ResumeLanguage",
+      "default": "en",
+      "description": "Language of the PDF labels."
     },
     "contact": {
       "$ref": "#/$defs/Contact"

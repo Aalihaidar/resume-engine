@@ -89,6 +89,29 @@ def test_render_html_contains_key_fields() -> None:
         assert str(escape(group.category)) in html
 
 
+def test_resume_language_localizes_template_text(resume_payload: dict[str, Any]) -> None:
+    resume_payload.pop("language")
+    default_html = render_html(Resume.model_validate(resume_payload))
+    assert '<html lang="en">' in default_html
+    assert "<h2>Summary</h2>" in default_html
+
+    resume_payload["language"] = "ru"
+    html = render_html(Resume.model_validate(resume_payload))
+    assert '<html lang="ru">' in html
+    assert f"<title>{escape(resume_payload['name'])} — Резюме</title>" in html
+    assert re.findall(r"<h2>(.*?)</h2>", html) == [
+        "О себе",  # noqa: RUF001
+        "Опыт работы",
+        "Проекты",
+        "Образование",
+        "Ключевые навыки",
+        "Сертификаты",
+        "Знание языков",
+    ]
+    assert "<strong>Технологии:</strong>" in html
+    assert str(escape(resume_payload["summary"])) in html
+
+
 def test_hidden_entries_are_not_rendered(resume_payload: dict[str, Any]) -> None:
     resume_payload["experience"] = [
         {
