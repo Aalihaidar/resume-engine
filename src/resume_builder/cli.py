@@ -1,5 +1,5 @@
 """CLI: resume-build render [--data data/resume.yaml] [--out output/resume.pdf]
-resume-build cover-letter [--data data/cover_letter.yaml] [--out output/cover_letter.pdf]
+resume-build cover-letter [--data data/cover-letter.yaml] [--out output/cover-letter.pdf]
 
 Problems with the input (missing file, malformed YAML, schema violations) are
 reported as one line per problem and exit code 1 — no traceback. Typer's rich
@@ -88,16 +88,16 @@ def render(
 @app.command(name="cover-letter")
 def cover_letter(
     data: Path = typer.Option(
-        Path("data/cover_letter.yaml"), "--data", "-d", help="Path to cover_letter.yaml"
+        Path("data/cover-letter.yaml"), "--data", "-d", help="Path to cover-letter.yaml"
     ),
     out: Path = typer.Option(
-        Path("output/cover_letter.pdf"), "--out", "-o", help="Path to output PDF"
+        Path("output/cover-letter.pdf"), "--out", "-o", help="Path to output PDF"
     ),
     html: Path | None = typer.Option(
         None, "--html", help="Optional path to also save the intermediate HTML"
     ),
 ) -> None:
-    """Render cover_letter.yaml into a PDF (and optionally HTML) file."""
+    """Render cover-letter.yaml into a PDF (and optionally HTML) file."""
     _run(build_cover_letter, data, out, html)
     typer.echo(f"Cover letter built: {out}")
 

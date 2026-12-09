@@ -53,7 +53,7 @@ def test_resume_pdf_with_inline_photo(
 
 
 def test_cover_letter_pdf(client: TestClient, cover_letter_payload: dict[str, Any]) -> None:
-    _assert_pdf(client.post("/api/cover-letter/pdf", json=cover_letter_payload), "cover_letter.pdf")
+    _assert_pdf(client.post("/api/cover-letter/pdf", json=cover_letter_payload), "cover-letter.pdf")
 
 
 def test_index_serves_the_ui_with_a_strict_csp(client: TestClient) -> None:

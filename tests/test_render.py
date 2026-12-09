@@ -28,7 +28,7 @@ from resume_builder.render import (
 
 REPO_ROOT = Path(__file__).parent.parent
 DATA_FILE = REPO_ROOT / "data" / "resume.yaml"
-COVER_LETTER_FILE = REPO_ROOT / "data" / "cover_letter.yaml"
+COVER_LETTER_FILE = REPO_ROOT / "data" / "cover-letter.yaml"
 
 
 def test_resume_yaml_loads_and_validates() -> None:

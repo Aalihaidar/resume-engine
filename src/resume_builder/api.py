@@ -195,7 +195,7 @@ def resume_pdf(resume: Resume) -> Response:
 
 @app.post("/api/cover-letter/pdf", response_class=Response, responses=_PDF_RESPONSES)
 def cover_letter_pdf(letter: CoverLetter) -> Response:
-    return _pdf_response(render_cover_letter_html(letter), "cover_letter.pdf")
+    return _pdf_response(render_cover_letter_html(letter), "cover-letter.pdf")
 
 
 class RevalidatedStaticFiles(StaticFiles):

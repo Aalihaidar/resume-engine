@@ -37,7 +37,7 @@ def pack(pack_module: ModuleType) -> str:
     return str(
         pack_module.build_pack(
             REPO_ROOT / "data" / "resume.yaml",
-            REPO_ROOT / "data" / "cover_letter.yaml",
+            REPO_ROOT / "data" / "cover-letter.yaml",
             "https://example.test/",
         )
     )
@@ -58,7 +58,7 @@ def test_base_url_is_filled_in_everywhere(pack: str) -> None:
 def test_embedded_data_validates_and_never_carries_a_photo(pack: str) -> None:
     resume = Resume.model_validate(yaml.safe_load(_fenced(pack, "yaml", "resume.yaml")))
     assert resume.photo is None
-    CoverLetter.model_validate(yaml.safe_load(_fenced(pack, "yaml", "cover_letter.yaml")))
+    CoverLetter.model_validate(yaml.safe_load(_fenced(pack, "yaml", "cover-letter.yaml")))
 
 
 def test_pack_embeds_the_web_form_templates_verbatim(pack: str) -> None:

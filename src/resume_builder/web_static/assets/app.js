@@ -395,7 +395,7 @@ downloadBtn.addEventListener('click', () => {
   if (!currentBlobUrl) return;
   const a = document.createElement('a');
   a.href = currentBlobUrl;
-  a.download = kind === 'resume' ? 'resume.pdf' : 'cover_letter.pdf';
+  a.download = kind === 'resume' ? 'resume.pdf' : 'cover-letter.pdf';
   document.body.appendChild(a);
   a.click();
   a.remove();

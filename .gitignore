@@ -30,8 +30,10 @@ output/fuzz/
 output/agent-pack.md
 
 # Alternative resume kept only locally (personal data), with its rendered PDF
-data/resume-second.yaml
-output/resume-second.pdf
+data/resume-second-en.yaml
+data/resume-second-ru.yaml
+output/resume-second-en.pdf
+output/resume-second-ru.pdf
 
 # OS / editor
 .DS_Store

@@ -42,10 +42,24 @@ def test_render_writes_pdf_and_html(tmp_path: Path) -> None:
 
 def test_cover_letter_writes_pdf(tmp_path: Path) -> None:
     out = tmp_path / "letter.pdf"
-    data = REPO_ROOT / "data" / "cover_letter.yaml"
+    data = REPO_ROOT / "data" / "cover-letter.yaml"
     result = runner.invoke(app, ["cover-letter", "-d", str(data), "-o", str(out)])
     assert result.exit_code == 0, result.output
     assert out.read_bytes().startswith(b"%PDF-")
+
+
+def test_cover_letter_uses_default_filenames(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    data = tmp_path / "data" / "cover-letter.yaml"
+    data.parent.mkdir()
+    data.write_bytes((REPO_ROOT / "data" / "cover-letter.template.yaml").read_bytes())
+    monkeypatch.chdir(tmp_path)
+
+    result = runner.invoke(app, ["cover-letter"])
+
+    assert result.exit_code == 0, result.output
+    assert (tmp_path / "output" / "cover-letter.pdf").read_bytes().startswith(b"%PDF-")
 
 
 def test_missing_input_file_is_a_clean_error(tmp_path: Path) -> None:
@@ -87,7 +101,7 @@ def test_non_mapping_yaml_is_a_clean_error(tmp_path: Path, content: str) -> None
 
 
 def test_unfilled_cover_letter_placeholder_is_reported(tmp_path: Path) -> None:
-    template = (REPO_ROOT / "data" / "cover_letter.template.yaml").read_text(encoding="utf-8")
+    template = (REPO_ROOT / "data" / "cover-letter.template.yaml").read_text(encoding="utf-8")
     bad = tmp_path / "letter.yaml"
     bad.write_text(template.replace("Dear Hiring Manager,", "Dear [NAME],"), encoding="utf-8")
     result = runner.invoke(app, ["cover-letter", "-d", str(bad), "-o", str(tmp_path / "x.pdf")])
