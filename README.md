@@ -69,7 +69,7 @@ including the Pango/Cairo libraries WeasyPrint needs to draw PDFs.
 
    ```bash
    make render          # → output/resume.pdf
-   make cover-letter    # → output/cover_letter.pdf
+   make cover-letter    # → output/cover-letter.pdf
    ```
 
 Your SSH agent and `~/.gitconfig` are forwarded, so `git` works as on the
@@ -128,15 +128,15 @@ make render
 
 ```bash
 uv run resume-build render                     # data/resume.yaml → output/resume.pdf
-uv run resume-build cover-letter               # data/cover_letter.yaml → output/cover_letter.pdf
+uv run resume-build cover-letter               # data/cover-letter.yaml → output/cover-letter.pdf
 uv run resume-build render --data my.yaml --out cv.pdf --html cv.html
 uv run resume-build --version
 ```
 
 | Option | Default (`render` / `cover-letter`) | Purpose |
 |---|---|---|
-| `--data`, `-d` | `data/resume.yaml` / `data/cover_letter.yaml` | Input YAML |
-| `--out`, `-o` | `output/resume.pdf` / `output/cover_letter.pdf` | Output PDF |
+| `--data`, `-d` | `data/resume.yaml` / `data/cover-letter.yaml` | Input YAML |
+| `--out`, `-o` | `output/resume.pdf` / `output/cover-letter.pdf` | Output PDF |
 | `--html` | — | Also save the intermediate HTML for a quick preview |
 
 ### Web form
@@ -206,7 +206,7 @@ data/my-other-resume.yaml`.
 | File | Start from | Holds |
 |---|---|---|
 | `data/resume.yaml` | `data/resume.template.yaml` | `contact`, `summary`, `experience`, `projects`, `education`, `skills`, `certifications`, `languages`, `photo` |
-| `data/cover_letter.yaml` | `data/cover_letter.template.yaml` | `applicant_name`, `applicant_contact`, `date`, `recipient`, `role_title`, `salutation`, `body_paragraphs`, `closing` |
+| `data/cover-letter.yaml` | `data/cover-letter.template.yaml` | `applicant_name`, `applicant_contact`, `date`, `recipient`, `role_title`, `salutation`, `body_paragraphs`, `closing` |
 
 - **Visibility (resume):** `sections.<name>` is the master switch for a
   section; each entry (job, project, degree, skill group, certification,
@@ -239,7 +239,7 @@ data/my-other-resume.yaml`.
 | Command | Does |
 |---|---|
 | `make render` / `make render-html` | Resume → `output/resume.pdf` (+ HTML preview) |
-| `make cover-letter` / `make cover-letter-html` | Cover letter → `output/cover_letter.pdf` (+ HTML preview) |
+| `make cover-letter` / `make cover-letter-html` | Cover letter → `output/cover-letter.pdf` (+ HTML preview) |
 | `make serve-api` | API + web form on `:8000` with auto-reload and `/docs` |
 | `make lint` / `make format` | Ruff lint + format check / auto-fix |
 | `make typecheck` | `mypy --strict` |
@@ -303,7 +303,7 @@ docker compose -f docker-compose.prod.yml up --build   # http://localhost:8000
 │   ├── templates/         # resume / cover letter Jinja2 templates + CSS
 │   ├── web_static/        # index.html + assets/ (built CSS, app.js, fonts, starter YAML)
 │   └── static/            # photos referenced by filename
-├── data/                  # resume.yaml, cover_letter.yaml + *.template.yaml
+├── data/                  # resume.yaml, cover-letter.yaml + *.template.yaml
 ├── schema/                # resume / cover letter JSON Schemas (generated)
 ├── tests/                 # pytest suite (API, CLI, middleware, models, rendering, web assets, agent pack)
 ├── fuzz/                  # Atheris fuzz harness for the untrusted-input code (`make fuzz`)
@@ -329,7 +329,7 @@ and commit conventions. Report security issues privately as described in
 The source code is released under the [MIT License](LICENSE).
 
 The personal content in this repository — `data/resume.yaml`,
-`data/cover_letter.yaml`, the rendered PDFs in `output/` and the photo in
+`data/cover-letter.yaml`, the rendered PDFs in `output/` and the photo in
 `src/resume_builder/static/` — belongs to Ali Haidar and is **not** covered
 by that license; please don't reuse it. The `*.template.yaml` files are free
 to use as a starting point.

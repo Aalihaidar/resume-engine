@@ -1,4 +1,4 @@
-"""Typed schema for resume.yaml and cover_letter.yaml.
+"""Typed schema for resume.yaml and cover-letter.yaml.
 
 Keeping this as a Pydantic model means malformed data (missing fields, wrong
 types) fails loudly at build time instead of silently breaking the PDF layout
@@ -413,7 +413,7 @@ class CoverLetter(_StrictModel):
         ]
         if offenders:
             raise ValueError(
-                "Unfilled template placeholder(s) found in cover_letter.yaml: "
+                "Unfilled template placeholder(s) found in cover-letter.yaml: "
                 f"{', '.join(offenders)}. Replace the [BRACKETED] text with "
                 "real content before building."
             )

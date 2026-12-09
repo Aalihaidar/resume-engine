@@ -55,7 +55,7 @@ def _template(name: str) -> dict[str, Any]:
 
 RESUME_BASE = _template("resume.template.yaml")
 RESUME_BASE["photo"] = None
-COVER_LETTER_BASE = _template("cover_letter.template.yaml")
+COVER_LETTER_BASE = _template("cover-letter.template.yaml")
 
 
 def _decode(text: str) -> object:

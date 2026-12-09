@@ -6,8 +6,8 @@
       "src/resume_builder/web_static/assets/templates/resume.yaml"
     ],
     "./schema/cover_letter.schema.json": [
-      "data/cover_letter.yaml",
-      "data/cover_letter.template.yaml",
+      "data/cover-letter.yaml",
+      "data/cover-letter.template.yaml",
       "src/resume_builder/web_static/assets/templates/cover-letter.yaml"
     ]
   },

@@ -99,7 +99,7 @@ curl -fsS -X POST {{BASE_URL}}/api/resume/pdf \
 
 curl -fsS -X POST {{BASE_URL}}/api/cover-letter/pdf \
   -H "Content-Type: application/json" \
-  --data-binary @cover_letter.json -o cover_letter.pdf
+  --data-binary @cover-letter.json -o cover-letter.pdf
 ```
 
 - Convert YAML to JSON with
@@ -132,7 +132,7 @@ Use the service's own web form. It renders the PDF from the YAML you type.
    (for example "Invalid YAML" or a validation message with a field path), fix
    the YAML and set it again.
 5. Click "Download PDF" (`#downloadBtn`, enabled only when the render
-   succeeded). The browser saves `resume.pdf` or `cover_letter.pdf` to the
+   succeeded). The browser saves `resume.pdf` or `cover-letter.pdf` to the
    owner's downloads folder. Tell the owner the file name and where to find it.
 6. You can't pick local files, so skip "Set Photo". Tell the owner to add the
    photo with that button if they want one.
@@ -143,7 +143,7 @@ Output the finished documents so the owner can paste them into the web form
 at `{{BASE_URL}}`:
 
 - One fenced `yaml` block per document, each labelled (`resume.yaml`,
-  `cover_letter.yaml`). Always give the **complete** document. Never use
+  `cover-letter.yaml`). Always give the **complete** document. Never use
   `...` or "unchanged" shortcuts.
 - Then tell the owner to open the site, pick the Resume or Cover Letter tab,
   paste the YAML into the editor (replacing everything) and click

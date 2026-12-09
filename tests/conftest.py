@@ -33,7 +33,7 @@ def resume_payload() -> dict[str, Any]:
 @pytest.fixture
 def cover_letter_payload() -> dict[str, Any]:
     payload: dict[str, Any] = yaml.safe_load(
-        (DATA_DIR / "cover_letter.template.yaml").read_text(encoding="utf-8")
+        (DATA_DIR / "cover-letter.template.yaml").read_text(encoding="utf-8")
     )
     return copy.deepcopy(payload)
 

@@ -1,4 +1,4 @@
-"""Render resume.yaml -> resume.pdf and cover_letter.yaml -> cover_letter.pdf
+"""Render resume.yaml -> resume.pdf and cover-letter.yaml -> cover-letter.pdf
 via Jinja2 + WeasyPrint.
 
 Every interface (CLI, HTTP API, web form) goes through the functions here, so
@@ -172,7 +172,7 @@ def build(
 
 
 def load_cover_letter(data_path: Path) -> CoverLetter:
-    """Load and validate cover_letter.yaml into a typed CoverLetter object."""
+    """Load and validate cover-letter.yaml into a typed CoverLetter object."""
     return CoverLetter.model_validate(_read_yaml(data_path))
 
 
@@ -188,7 +188,7 @@ def build_cover_letter(
     output_pdf: Path,
     output_html: Path | None = None,
 ) -> None:
-    """Full pipeline: cover_letter.yaml -> validated model -> HTML -> PDF."""
+    """Full pipeline: cover-letter.yaml -> validated model -> HTML -> PDF."""
     letter = load_cover_letter(data_path)
     html_content = render_cover_letter_html(letter)
 
