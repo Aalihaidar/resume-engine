@@ -1,9 +1,9 @@
 # =============================================================================
-# cover_letter.yaml — source of truth for the cover letter.
+# cover-letter.yaml — source of truth for the cover letter.
 # Unlike resume.yaml, this is meant to be edited per application: role_title,
 # recipient, and body_paragraphs will typically change for every job you
 # apply to. Run `resume-build cover-letter` (or `make cover-letter`) to
-# regenerate cover_letter.pdf. Do not edit the template or the PDF directly
+# regenerate cover-letter.pdf. Do not edit the template or the PDF directly
 # — they are generated output.
 #
 # VISIBILITY CONTROLS

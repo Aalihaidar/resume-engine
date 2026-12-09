@@ -1,7 +1,7 @@
 """Generate the JSON Schemas for the Resume and CoverLetter Pydantic models.
 
 VS Code's YAML extension uses these to validate data/resume.yaml and
-data/cover_letter.yaml and offer autocomplete — against this project's actual
+data/cover-letter.yaml and offer autocomplete — against this project's actual
 schema, instead of the public "JSON Resume" schema it auto-detects by filename
 (which is a different, unrelated standard). The same files describe the JSON
 bodies the HTTP API accepts.

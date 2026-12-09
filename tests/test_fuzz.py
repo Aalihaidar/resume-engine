@@ -53,7 +53,7 @@ def _template(name: str) -> dict[str, Any]:
 
 RESUME_BASE = _template("resume.template.yaml")
 RESUME_BASE["photo"] = None
-COVER_LETTER_BASE = _template("cover_letter.template.yaml")
+COVER_LETTER_BASE = _template("cover-letter.template.yaml")
 
 # Any JSON document: what a hostile client can put in a request body.
 json_values = st.recursive(

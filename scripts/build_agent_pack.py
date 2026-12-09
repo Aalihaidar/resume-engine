@@ -54,7 +54,7 @@ def build_pack(resume: Path, cover_letter: Path, base_url: str = DEFAULT_BASE_UR
         "### resume.yaml\n\n"
         "The owner's full resume. This is the source to tailor from. `photo` is shown as "
         "`null` on purpose (rule 4).\n\n" + _fence("yaml", resume_text),
-        "### cover_letter.yaml\n\n"
+        "### cover-letter.yaml\n\n"
         "The owner's previous cover letter. Use it as a style and facts reference only: "
         "rewrite it for each new job.\n\n" + _fence("yaml", _read(cover_letter)),
         "## 6. Templates (the starter documents of the web form)",
@@ -76,7 +76,7 @@ def build_pack(resume: Path, cover_letter: Path, base_url: str = DEFAULT_BASE_UR
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--resume", type=Path, default=ROOT / "data/resume.yaml")
-    parser.add_argument("--cover-letter", type=Path, default=ROOT / "data/cover_letter.yaml")
+    parser.add_argument("--cover-letter", type=Path, default=ROOT / "data/cover-letter.yaml")
     parser.add_argument("--base-url", default=DEFAULT_BASE_URL, help="where the API is deployed")
     parser.add_argument("--out", type=Path, default=ROOT / "output/agent-pack.md")
     args = parser.parse_args(argv)
