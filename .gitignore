@@ -48,3 +48,6 @@ resume-engine.xml
 # Local AI assistant config (kept out of the repo)
 CLAUDE.md
 .claude/
+/AGENTS.md
+/.agents/
+/.codex/
